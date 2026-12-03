@@ -516,6 +516,17 @@ section:not(header) {
     margin: 0;
 }
 
+#schedule .content-block a {
+    color: #B83A62;
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+#schedule .content-block a:hover,
+#schedule .content-block a:focus-visible {
+    text-decoration: underline;
+}
+
 .speakers {
     font-size: 0.9rem;
     color: #555;
