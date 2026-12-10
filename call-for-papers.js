@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // brainbodyfm_accepted_submissions.csv. Columns are looked up by header name:
     //   Title, Abstract, OpenReview Link, Authors, Status (Spotlight | Poster),
     //   Modality (optional, several values separated by ";").
-    // OpenReview Link is the forum URL (https://openreview.net/forum?id=...); a
-    // "PDF" link to https://openreview.net/pdf?id=... is derived from it.
+    // OpenReview Link is the forum URL (https://openreview.net/forum?id=...); the
+    // "Paper" link points to the PDF, https://openreview.net/pdf?id=...
     // Empty Authors / OpenReview Link / Modality are simply not shown; the section
     // stays hidden until the CSV contains at least one paper.
     const STATUS_LISTS = { Spotlight: 'spotlight-papers', Poster: 'poster-papers' };
@@ -224,23 +224,17 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             if (paper.openReviewLink) {
+                // Link straight to the paper PDF (openreview.net/pdf?id=<forum id>),
+                // falling back to the forum page if the id can't be read.
+                const forumId = new URL(paper.openReviewLink).searchParams.get('id');
                 li.appendChild(document.createTextNode(' - '));
                 const link = document.createElement('a');
-                link.href = paper.openReviewLink;
+                link.href = forumId
+                    ? 'https://openreview.net/pdf?id=' + encodeURIComponent(forumId)
+                    : paper.openReviewLink;
                 link.target = '_blank';
-                link.textContent = 'See on OpenReview';
+                link.textContent = 'Paper';
                 li.appendChild(link);
-
-                // The PDF lives at openreview.net/pdf?id=<forum id>
-                const forumId = new URL(paper.openReviewLink).searchParams.get('id');
-                if (forumId) {
-                    li.appendChild(document.createTextNode(' | '));
-                    const pdf = document.createElement('a');
-                    pdf.href = 'https://openreview.net/pdf?id=' + encodeURIComponent(forumId);
-                    pdf.target = '_blank';
-                    pdf.textContent = 'PDF';
-                    li.appendChild(pdf);
-                }
             }
 
             if (paper.modalities.length > 0) {
